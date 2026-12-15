@@ -10,7 +10,7 @@
 RootModule        = 'MongrelDB.psm1'
 
 # Version number of this module.
-ModuleVersion     = '0.69.2'
+ModuleVersion     = '0.69.3'
 
 # Supported PSEditions.
 CompatiblePSEditions = @('Core', 'Desktop')
