@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Live integration tests for the MongrelDB PowerShell client.
 
@@ -248,8 +248,11 @@ Invoke-Test 'test_delete_by_row_id' {
     $cols = @( (New-IntCol 1 'id' $true) )
     New-FreshTable 'ps_delrow' $cols
     Add-MongrelDBRow -Table 'ps_delrow' -Cells @{ 1 = 7 } -Client $script:DBC
-    # First inserted row on a fresh table has internal row_id 1.
-    Remove-MongrelDBRow -Table 'ps_delrow' -RowId 1 -Client $script:DBC
+    $cond = New-MongrelDBCondition -Kind pk -Value 7
+    $res = Invoke-MongrelDBQuery -Table 'ps_delrow' -Conditions $cond -Client $script:DBC
+    if ($res.Rows.Count -ne 1) { Fail-Test "expected 1 row before delete, got $($res.Rows.Count)" }
+    $rowId = [int64]$res.Rows[0].row_id
+    Remove-MongrelDBRow -Table 'ps_delrow' -RowId $rowId -Client $script:DBC
     $n = Get-MongrelDBCount -Table 'ps_delrow' -Client $script:DBC
     if ($n -ne 0) { Fail-Test "expected 0 rows after delete by row id, got $n" }
 }
